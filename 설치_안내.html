@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>설치 안내</title>
+<style>
+  body { margin: 0; background: #f4efe7; color: #2e2019; line-height: 1.7; word-break: keep-all;
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif; }
+  main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  h1 { font-size: 1.7rem; margin: 0 0 .5rem; }
+  h2 { font-size: 1.25rem; margin: 0 0 .5rem; }
+  section { background: #fff; border: 1px solid #d9cbb8; border-radius: 14px; padding: 1rem 1.25rem; margin: 1rem 0; }
+  ol, ul { padding-left: 1.4rem; margin: .25rem 0; }
+  li { margin-bottom: .4rem; }
+  code { background: #f1e6d6; padding: .05rem .35rem; border-radius: 6px; font-size: .95em; word-break: break-all; }
+  .warn { color: #a3231b; font-weight: 700; }
+  .ok { color: #17663a; font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: .4rem; border-bottom: 1px solid #e5d9c8; vertical-align: top; }
+</style>
+</head>
+<body>
+<main>
+  <h1>설치 안내 (구글 Apps Script)</h1>
+  <p>구글 계정 하나로 학생용 앱, 관리자 모드, 기록 저장을 모두 운영해요. 처음 한 번만 하면 되고 20~30분쯤 걸려요.</p>
+
+  <section>
+    <h2>준비물</h2>
+    <ul>
+      <li><b>구글 계정</b>: 개인 계정을 추천해요. 학교 계정은 외부 공개가 막혀 있는 경우가 많아요.</li>
+      <li><b>파일 3개</b>: 이 폴더의 <code>Code.gs</code>, <code>index.html</code>, <code>admin.html</code></li>
+    </ul>
+    <table>
+      <tr><th>파일</th><th>하는 일</th></tr>
+      <tr><td><code>Code.gs</code></td><td>서버. 기록 저장, 쿠폰 발급, 화면 보여 주기</td></tr>
+      <tr><td><code>index.html</code></td><td>학생용 문제 풀이 화면</td></tr>
+      <tr><td><code>admin.html</code></td><td>관리자 모드 (참여 현황, 쿠폰 관리, 문제 수정, QR 인쇄, 초기화)</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>1단계. 스프레드시트와 Apps Script 만들기</h2>
+    <ol>
+      <li>구글 드라이브에서 <b>새로 만들기 → Google 스프레드시트</b>를 눌러요. 이름 예: <code>카페 WITH 관리</code></li>
+      <li>메뉴에서 <b>확장 프로그램 → Apps Script</b>를 눌러요.</li>
+      <li>왼쪽 파일 목록의 <code>Code.gs</code>를 열고, 안에 있는 내용을 모두 지운 뒤 이 폴더의 <code>Code.gs</code> 내용을 붙여 넣어요.</li>
+      <li>왼쪽 <b>파일</b> 옆 <b>＋ → HTML</b>을 누르고 이름을 <code>index</code>로 적어요. 뒤에 붙는 .html은 자동으로 붙어요. 안의 내용을 모두 지우고 <code>index.html</code> 내용을 붙여 넣어요.</li>
+      <li>같은 방법으로 HTML 파일 <code>admin</code>을 만들고 <code>admin.html</code> 내용을 붙여 넣어요.</li>
+      <li>💾 저장을 눌러요(Ctrl+S). 파일 이름은 꼭 <b>index</b>, <b>admin</b>이어야 해요. 소문자로 정확히 적어 주세요.</li>
+    </ol>
+    <p>파일 내용을 붙여 넣을 때는 메모장으로 파일을 열고 Ctrl+A, Ctrl+C를 누르면 편해요.</p>
+  </section>
+
+  <section>
+    <h2>2단계. 처음 설정 실행하기</h2>
+    <ol>
+      <li>Apps Script 위쪽 함수 선택 칸에서 <code>setup</code>을 고르고 <b>▶ 실행</b>을 눌러요.</li>
+      <li>권한 창이 나오면 <b>권한 검토</b>를 누르고 내 계정을 골라요. ‘Google에서 확인하지 않은 앱’이 나오면 <b>고급</b> → <b>(프로젝트 이름)(으)로 이동</b> → <b>허용</b>을 눌러요. 선생님이 직접 만든 코드라서 괜찮아요.</li>
+      <li>스프레드시트로 돌아가면 <b>설정 · 기록 · 쿠폰</b> 탭이 생겨 있어요.</li>
+      <li><b>설정</b> 탭에서 <code>adminPin</code> 옆 값 <code>1234</code>를 선생님만 아는 숫자로 바꿔요. 관리자 비밀번호예요.</li>
+    </ol>
+    <p class="warn">설정 탭의 content 칸에는 문제가 들어 있어요. 직접 고치지 말고 관리자 모드에서 고쳐 주세요.</p>
+  </section>
+
+  <section>
+    <h2>3단계. 웹 앱으로 게시하기</h2>
+    <ol>
+      <li>Apps Script 오른쪽 위 <b>배포 → 새 배포</b>를 눌러요.</li>
+      <li>유형 선택(⚙ 톱니)에서 <b>웹 앱</b>을 골라요.
+        <ul>
+          <li>설명: <code>축제용</code> (아무거나)</li>
+          <li>다음 사용자 인증 정보로 실행: <b>나</b></li>
+          <li>액세스 권한이 있는 사용자: <b>모든 사용자</b></li>
+        </ul>
+      </li>
+      <li><b>배포</b>를 누르고 <b>웹 앱 URL</b>(<code>https://script.google.com/macros/s/…/exec</code>)을 복사해 메모해 두세요.</li>
+    </ol>
+    <p>이 주소 하나로 모두 열려요.</p>
+    <table>
+      <tr><th>화면</th><th>주소</th></tr>
+      <tr><td>학생용</td><td><code>…/exec</code></td></tr>
+      <tr><td>관리자 모드</td><td><code>…/exec?page=admin</code> (즐겨찾기 해 두세요)</td></tr>
+      <tr><td>문제 QR</td><td><code>…/exec?s=문제코드</code> (포스터에 자동으로 들어가요)</td></tr>
+    </table>
+    <p class="warn">‘모든 사용자’ 항목이 없다면 학교 계정이라 막힌 경우예요. 개인 구글 계정으로 처음부터 다시 만들어 주세요.</p>
+    <p>화면 맨 위에 ‘Google이 아닌 사용자가 만든 앱’이라는 안내 줄이 보이는데, 구글이 모든 Apps Script 앱에 붙이는 것이라 정상이에요.</p>
+  </section>
+
+  <section>
+    <h2>4단계. 관리자 모드 설정</h2>
+    <ol>
+      <li>관리자 주소(<code>…/exec?page=admin</code>)를 열고 2단계에서 정한 비밀번호로 들어가요.</li>
+      <li><b>문제 수정</b> 탭에서 문제, 보기, 정답, 해설, 쿠폰 기준을 확인하고 고친 뒤 <b>저장</b>을 눌러요. 저장하면 학생 화면에 바로 반영돼요.</li>
+      <li>같은 탭의 <b>선착순 쿠폰 수</b>에서 발급할 쿠폰 수를 정해요. 처음 값은 40개이고, 0으로 적으면 제한이 없어요. 남은 쿠폰 수는 학생 화면에 20초마다 새로 표시돼요.</li>
+      <li>같은 탭에서 <b>바리스타 비밀번호</b>를 정해요. 처음 값은 2580이에요.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>5단계. QR 포스터 인쇄</h2>
+    <ol>
+      <li>관리자 모드 <b>QR 인쇄</b> 탭을 열어요. 학생용 앱 주소가 자동으로 들어가 있어요. 주소가 <code>/exec</code>로 끝나는지만 확인해 주세요.</li>
+      <li><b>포스터 인쇄하기</b>를 눌러요. A4로 시작 안내 1장과 문제 9장이 나와요.</li>
+      <li>시작 안내는 카페 앞이나 현관에, 문제 포스터는 각 장소에 붙여요.</li>
+    </ol>
+    <p>인쇄 버튼이 동작하지 않으면 Ctrl+P를 눌러 인쇄해 주세요.</p>
+  </section>
+
+  <section>
+    <h2>6단계. 리허설 (축제 전 꼭!)</h2>
+    <ol>
+      <li>아이폰과 안드로이드로 QR을 찍어 문제가 열리는지 확인해요.</li>
+      <li>9문제를 모두 맞혀 쿠폰을 받고, 바리스타 비밀번호로 사용 처리해 봐요.</li>
+      <li>관리자 모드의 <b>참여 현황</b>, <b>쿠폰 관리</b>에 기록이 보이는지 확인해요.</li>
+      <li>학교 와이파이와 휴대폰 데이터 양쪽에서 열어 봐요.</li>
+      <li>학생 바리스타와 쿠폰 확인 순서를 연습해요.</li>
+      <li>끝나면 <b>초기화</b> 탭에서 ‘초기화’를 입력해 테스트 기록을 지워요. 시험에 쓴 휴대폰은 학생 화면을 연 상태에서 브라우저의 사이트 기록을 지워 주세요.</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>나중에 고칠 때</h2>
+    <table>
+      <tr><th>고칠 것</th><th>방법</th></tr>
+      <tr><td>문제, 쿠폰 기준, 카페 이름, 바리스타 비밀번호</td><td>관리자 모드 <b>문제 수정</b>에서 저장해요. 바로 반영돼요. 문제를 추가하거나 지웠다면 QR을 다시 인쇄해요.</td></tr>
+      <tr><td>관리자 비밀번호</td><td>스프레드시트 <b>설정</b> 탭의 <code>adminPin</code>을 바꿔요.</td></tr>
+      <tr><td><code>Code.gs</code>, <code>index</code>, <code>admin</code> 파일</td><td>Apps Script에서 고친 뒤 <b>배포 → 배포 관리 → ✏️ 수정 → 버전: 새 버전 → 배포</b>를 눌러요. <span class="warn">새 버전으로 배포하지 않으면 학생 화면에 반영되지 않아요.</span> 주소는 그대로예요.</td></tr>
+    </table>
+  </section>
+
+  <section>
+    <h2>알아 두기</h2>
+    <ul>
+      <li>쿠폰은 서버가 맞힌 개수를 다시 확인한 뒤에 발급해요. 쿠폰 번호마다 한 번만 쓸 수 있어요.</li>
+      <li>선착순 쿠폰은 여러 학생이 동시에 눌러도 정한 수보다 더 발급되지 않아요. 다 떨어지면 학생 화면에 ‘모두 소진되었어요’가 보여요.</li>
+      <li>테스트로 발급한 쿠폰도 선착순 수에 포함돼요. 축제 전에 꼭 <b>초기화</b>해 주세요.</li>
+      <li>바리스타는 학생 휴대폰에 비밀번호를 누르거나, 관리자 모드 <b>쿠폰 관리</b>에서 쿠폰 번호로 사용 처리할 수 있어요.</li>
+      <li>인터넷이 잠깐 끊겨도 문제 결과는 휴대폰에 모아 두었다가 다시 연결되면 보내요.</li>
+      <li>학생 기록은 휴대폰 브라우저에 저장돼요. 학생이 브라우저 기록을 지우거나 다른 브라우저로 열면 처음부터 다시 풀어야 해요.</li>
+      <li>짧은 시간에 많은 학생이 몰리면 화면이 1~3초 늦게 열릴 수 있어요.</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>
