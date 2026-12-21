@@ -9,9 +9,9 @@
 var DEFAULT_CONTENT = {
   eventTitle: "배리어 프리 QR 탐험",
   cafeName: "카페 WITH(통합교육지원1,2실)",
-  couponLimit: 40, // 선착순 쿠폰 수 (0이면 제한 없음)
+  couponLimit: 50, // 선착순 쿠폰 수 (0이면 제한 없음)
   coupons: [
-    { id: "gold", min: 6, name: "음료 쿠폰", icon: "☕", benefit: "음료 1잔" }
+    { id: "gold", min: 5, name: "음료 쿠폰", icon: "☕", benefit: "음료 1잔" }
   ],
   // 문제는 모두 주관식입니다. answers 에 정답으로 인정할 표현을 모두 적습니다.
   // 채점할 때 띄어쓰기, 영어 대소문자, 문장부호는 무시합니다.

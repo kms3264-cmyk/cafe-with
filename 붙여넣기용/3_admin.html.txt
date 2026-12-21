@@ -523,7 +523,7 @@
       "</section>" +
       '<section class="card"><h2>쿠폰 기준</h2>' +
       '<div class="row field"><div class="grow"><label for="limit">선착순 쿠폰 수 (0이면 제한 없음)</label>' +
-      '<input id="limit" type="number" min="0" step="1" data-top="couponLimit" value="' + esc(d.couponLimit == null ? 40 : d.couponLimit) + '"></div></div>' +
+      '<input id="limit" type="number" min="0" step="1" data-top="couponLimit" value="' + esc(d.couponLimit == null ? 50 : d.couponLimit) + '"></div></div>' +
       '<p class="note">학생 화면에 남은 쿠폰 수가 20초마다 새로 표시돼요. 다 떨어지면 쿠폰을 더 받을 수 없어요.</p>' + coupons +
       '<button type="button" class="btn ghost small" data-act="addCoupon">쿠폰 종류 추가</button></section>' +
       "<h2>문제 " + d.stations.length + "개</h2>" + qs +
@@ -582,7 +582,7 @@
       if (!s.question.trim()) return n + "문제를 적어 주세요.";
       if (!s.answers || !s.answers.length) return n + "정답을 하나 이상 적어 주세요.";
     }
-    if (d.couponLimit == null) d.couponLimit = 40;
+    if (d.couponLimit == null) d.couponLimit = 50;
     if (!(d.couponLimit >= 0) || Math.floor(d.couponLimit) !== d.couponLimit) return "선착순 쿠폰 수는 0 이상의 정수로 적어 주세요.";
     for (var j = 0; j < d.coupons.length; j++) {
       var t = d.coupons[j];

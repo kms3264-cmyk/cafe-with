@@ -305,7 +305,7 @@
       (storageOk ? "" : '<p class="err">이 브라우저에는 기록이 저장되지 않아요. 다른 브라우저로 열어 주세요.</p>') +
       (done === 0 ? '<section class="card"><h2>이렇게 해요</h2><ol class="steps">' +
         "<li>학교 곳곳의 QR 코드를 찾아요.</li><li>휴대폰 카메라로 찍고 문제를 풀어요.</li>" +
-        "<li>" + (lowest.min === total ? total + "문제를 모두 맞히면 쿠폰을 받아요." : "맞힌 개수에 따라 쿠폰을 받아요.") +
+        "<li>" + (lowest.min >= total ? total + "문제를 모두 맞히면 쿠폰을 받아요." : C.coupons.length === 1 ? total + "문제 중 " + lowest.min + "문제 이상 맞히면 쿠폰을 받아요." : "맞힌 개수에 따라 쿠폰을 받아요.") +
         (remain.limit ? " (선착순 " + remain.limit + "명)" : "") + "</li><li>" + esc(C.cafeName) + "에서 쿠폰을 보여 줘요.</li></ol>" +
         '<p class="note" style="margin:.5rem 0 0">문제는 한 번만 풀 수 있어요.</p></section>' : "") +
       '<p class="note" style="margin:0 0 .75rem">참여자: <strong>' + esc(whoText()) + "</strong>" +
