@@ -11,7 +11,7 @@ var DEFAULT_CONTENT = {
   cafeName: "카페 WITH(통합교육지원1,2실)",
   couponLimit: 40, // 선착순 쿠폰 수 (0이면 제한 없음)
   coupons: [
-    { id: "gold", min: 9, name: "음료 쿠폰", icon: "☕", benefit: "음료 1잔" }
+    { id: "gold", min: 6, name: "음료 쿠폰", icon: "☕", benefit: "음료 1잔" }
   ],
   stations: [
     { code: "R7KD", place: "중앙현관", icon: "🚪", question: "‘배리어 프리’는 무슨 뜻일까요?",
@@ -29,15 +29,6 @@ var DEFAULT_CONTENT = {
     { code: "H6QF", place: "화장실", icon: "🚻", question: "장애인 화장실이 넓은 가장 큰 이유는 무엇일까요?",
       choices: ["휠체어가 들어가서 돌 수 있도록", "물건을 쌓아 둘 수 있도록", "여러 사람이 함께 쓸 수 있도록"], answer: 1,
       explain: "휠체어가 움직일 공간이 있어야 혼자서도 화장실을 쓸 수 있어요. 그래서 장애인 화장실을 창고처럼 쓰면 안 돼요." },
-    { code: "L2VB", place: "도서관", icon: "📚", question: "눈이 보이지 않는 사람은 책을 읽을 수 없다.",
-      choices: ["맞아요 (O)", "아니에요 (X)"], answer: 2,
-      explain: "점자책, 음성으로 듣는 책, 글자를 읽어 주는 프로그램으로 책을 읽을 수 있어요. 읽는 방법이 다를 뿐이에요." },
-    { code: "J8DS", place: "강당", icon: "🤟", question: "한국수어는 한국어와 같은 자격을 가진 우리나라의 공용어이다.",
-      choices: ["맞아요 (O)", "아니에요 (X)"], answer: 1,
-      explain: "한국수화언어법에 따라 한국수어는 한국어와 동등한 자격을 가진 농인의 공용어예요. 수어는 몸짓이 아니라 하나의 언어예요." },
-    { code: "P5GY", place: "매점", icon: "🖥️", question: "키오스크를 모두가 쓰기 좋게 만드는 방법이 아닌 것은 무엇일까요?",
-      choices: ["음성으로 안내해 주기", "글자를 아주 작게 만들기", "휠체어에서도 닿는 높이로 만들기"], answer: 2,
-      explain: "큰 글자, 음성 안내, 낮은 화면이 있으면 더 많은 사람이 혼자서 주문할 수 있어요." },
     { code: "A7UE", place: "카페 입구", icon: "🦮", question: "안내견은 시각장애인과 함께 카페에 들어갈 수 있다.",
       choices: ["맞아요 (O)", "아니에요 (X)"], answer: 1,
       explain: "장애인복지법에 따라 정당한 이유 없이 장애인 보조견의 출입을 거부할 수 없어요. 일하는 안내견은 만지거나 부르지 말고 조용히 지켜봐 주세요." }
