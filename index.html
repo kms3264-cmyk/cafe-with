@@ -76,13 +76,13 @@
   .tiers .need { margin-left: auto; font-weight: 700; white-space: nowrap; }
 
   fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
-  legend { padding: 0; font-size: 1.35rem; font-weight: 700; line-height: 1.45; margin-bottom: .75rem; }
-  .choice {
-    display: flex; align-items: center; gap: .75rem; min-height: 60px; padding: .6rem .8rem; margin-bottom: .6rem;
-    font-size: 1.1rem; background: var(--card); border: 2px solid var(--line); border-radius: 14px; cursor: pointer;
+  legend, .legend { display: block; padding: 0; font-size: 1.35rem; font-weight: 700; line-height: 1.45; margin-bottom: .75rem; }
+  .answer {
+    display: block; width: 100%; box-sizing: border-box; min-height: 60px; padding: .6rem .8rem;
+    font: inherit; font-size: 1.2rem; color: var(--ink); background: var(--card);
+    border: 2px solid var(--line); border-radius: 14px;
   }
-  .choice input { width: 1.5rem; height: 1.5rem; flex: none; margin: 0; accent-color: var(--brand); }
-  .choice:has(input:checked) { border-color: var(--brand); border-width: 3px; background: var(--tint); font-weight: 700; }
+  .answer:focus { border-color: var(--brand); border-width: 3px; outline: none; background: var(--tint); }
   .note { color: var(--soft); font-size: .95rem; }
   .err { color: var(--bad); font-weight: 700; }
 
@@ -190,7 +190,7 @@
     if (flushing || !state.pending.length) return Promise.resolve();
     flushing = true;
     var item = state.pending[0];
-    return call({ action: "answer", player: state.player, code: item.code, choice: item.choice })
+    return call({ action: "answer", player: state.player, code: item.code, text: item.text })
       .then(function (res) {
         flushing = false;
         if (res.ok || res.error === "unknown_code") { state.pending.shift(); save(); return flush(); }
@@ -208,6 +208,15 @@
   }
   function findStation(code) {
     return C.stations.filter(function (s) { return s.code === code; })[0];
+  }
+  // 주관식 채점: 띄어쓰기, 영어 대소문자, 문장부호를 무시합니다. (Code.gs의 norm_ 과 같아야 해요)
+  function norm(v) {
+    return String(v == null ? "" : v).normalize("NFC").toLowerCase()
+      .replace(/[\s.,!?·:;'"“”‘’()\[\]{}~\-_\/]/g, "");
+  }
+  function isCorrect(s, text) {
+    var t = norm(text);
+    return !!t && (s.answers || []).some(function (a) { return norm(a) === t; });
   }
   function answeredCount() { return Object.keys(state.answers).length; }
   function correctCount() {
@@ -315,28 +324,25 @@
 
   function viewQuestion(s) {
     var n = C.stations.indexOf(s) + 1;
-    var choices = s.choices.map(function (c, i) {
-      return '<label class="choice"><input type="radio" name="c" value="' + (i + 1) + '"><span>' + esc(c) + "</span></label>";
-    }).join("");
     app.innerHTML =
       '<p class="eyebrow">' + n + "번 문제 · " + esc(s.place) + "</p>" +
       '<h1 tabindex="-1"><span aria-hidden="true">' + esc(s.icon) + "</span> " + esc(s.place) + " 문제</h1>" +
-      '<form id="qForm"><div class="card"><fieldset><legend>' + esc(s.question) + "</legend>" + choices + "</fieldset></div>" +
+      '<form id="qForm"><div class="card"><label class="legend" for="ansIn">' + esc(s.question) + "</label>" +
+      '<input class="answer" id="ansIn" type="text" maxlength="50" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-describedby="ansNote">' +
+      '<p class="note" id="ansNote" style="margin:.5rem 0 0">정답을 글자로 적어 주세요. 띄어쓰기는 상관없어요.</p></div>' +
       '<p class="err" id="qErr" role="alert"></p>' +
       '<button class="btn" type="submit">정답 확인</button></form><div style="height:.6rem"></div>' + speakButton() +
-      '<p class="note" style="margin-top:.75rem">문제는 한 번만 풀 수 있어요. 고른 답을 확인하고 눌러 주세요.</p>';
+      '<p class="note" style="margin-top:.75rem">문제는 한 번만 풀 수 있어요. 쓴 답을 확인하고 눌러 주세요.</p>';
 
-    var spoken = s.question + " " + s.choices.map(function (c, i) { return (i + 1) + "번, " + c + "."; }).join(" ");
-    bindSpeak(spoken);
+    bindSpeak(s.question);
     document.getElementById("qForm").addEventListener("submit", function (e) {
       e.preventDefault();
-      var picked = this.querySelector("input:checked");
-      if (!picked) { document.getElementById("qErr").textContent = "답을 하나 골라 주세요."; return; }
-      var choice = Number(picked.value);
+      var text = document.getElementById("ansIn").value.trim();
+      if (!norm(text)) { document.getElementById("qErr").textContent = "답을 적어 주세요."; document.getElementById("ansIn").focus(); return; }
       load();
       if (!state.answers[s.code]) {
-        state.answers[s.code] = { choice: choice, correct: choice === Number(s.answer), at: Date.now() };
-        state.pending.push({ code: s.code, choice: choice });
+        state.answers[s.code] = { text: text, correct: isCorrect(s, text), at: Date.now() };
+        state.pending.push({ code: s.code, text: text });
         save();
       }
       render();
@@ -352,12 +358,12 @@
       '<div class="verdict ' + (a.correct ? "good" : "bad") + '"><div class="big" aria-hidden="true">' + (a.correct ? "⭕" : "❌") + "</div>" +
       "<strong>" + (a.correct ? "맞혔어요" : "틀렸어요") + "</strong></div>" +
       '<section class="card"><p><strong>문제</strong><br>' + esc(s.question) + "</p>" +
-      (a.correct ? "" : "<p><strong>내가 고른 답</strong><br>" + esc(s.choices[a.choice - 1]) + "</p>") +
-      "<p><strong>정답</strong><br>" + esc(s.choices[s.answer - 1]) + "</p>" +
+      (a.text ? "<p><strong>내가 쓴 답</strong><br>" + esc(a.text) + "</p>" : "") +
+      "<p><strong>정답</strong><br>" + esc((s.answers || [])[0] || "") + "</p>" +
       '<p style="margin:0"><strong>알아 두기</strong><br>' + esc(s.explain) + "</p></section>" +
       (state.coupon ? "" : stockHtml()) +
       '<a class="btn" href="#home">스탬프 판 보기</a><div style="height:.6rem"></div>' + speakButton();
-    bindSpeak((a.correct ? "정답이에요. " : "오답이에요. 정답은 " + s.choices[s.answer - 1] + " 입니다. ") + s.explain);
+    bindSpeak((a.correct ? "정답이에요. " : "오답이에요. 정답은 " + ((s.answers || [])[0] || "") + " 입니다. ") + s.explain);
   }
 
   function viewClosed(s) {
@@ -503,9 +509,10 @@
     setInterval(refreshStock, 20000);
     document.addEventListener("visibilitychange", refreshStock);
   }
-  // 다른 창에서 문제를 풀면 이 창도 맞춰 바꿉니다. (문제를 고르는 중이면 그대로 둡니다)
+  // 다른 창에서 문제를 풀면 이 창도 맞춰 바꿉니다. (답을 쓰는 중이면 그대로 둡니다)
   window.addEventListener("storage", function (e) {
-    if (e.key === KEY && !document.querySelector("#qForm input:checked")) render();
+    var typing = document.getElementById("ansIn");
+    if (e.key === KEY && !(typing && typing.value.trim())) render();
   });
 })();
 </script>

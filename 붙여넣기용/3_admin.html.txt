@@ -496,16 +496,12 @@
         (d.coupons.length > 1 ? '<button type="button" class="ghost small btn" data-act="delCoupon">삭제</button>' : "") + "</div>";
     }).join("");
     var qs = d.stations.map(function (s, i) {
-      var opts = s.choices.map(function (_, j) {
-        return '<option value="' + (j + 1) + '"' + (Number(s.answer) === j + 1 ? " selected" : "") + ">" + (j + 1) + "번</option>";
-      }).join("");
       return '<fieldset class="q" data-si="' + i + '"><legend>' + (i + 1) + "번 문제 · 코드 " + esc(s.code) + "</legend>" +
         '<div class="row field"><div class="grow"><label>장소</label><input data-k="place" value="' + esc(s.place) + '"></div>' +
         '<div class="narrow"><label>아이콘</label><input data-k="icon" value="' + esc(s.icon) + '"></div></div>' +
         '<div class="field"><label>문제</label><textarea data-k="question" rows="2">' + esc(s.question) + "</textarea></div>" +
-        '<div class="row field"><div class="grow"><label>보기 (한 줄에 하나씩, 2~5개)</label><textarea data-k="choices" rows="4">' + esc(s.choices.join("\n")) + "</textarea>" +
-        '<p class="note" style="margin:.25rem 0 0">O/X 문제는 ‘맞아요 (O)’, ‘아니에요 (X)’ 두 줄로 적어 주세요.</p></div>' +
-        '<div class="narrow"><label>정답</label><select data-k="answer">' + opts + "</select></div></div>" +
+        '<div class="field"><label>정답 (한 줄에 하나씩, 정답으로 인정할 표현을 모두 적어 주세요)</label><textarea data-k="answers" rows="3">' + esc((s.answers || []).join("\n")) + "</textarea>" +
+        '<p class="note" style="margin:.25rem 0 0">띄어쓰기, 영어 대소문자, 문장부호는 달라도 정답으로 쳐요. 맨 위 줄이 학생 화면에 정답으로 보여요.</p></div>' +
         '<div class="field"><label>해설</label><textarea data-k="explain" rows="2">' + esc(s.explain) + "</textarea></div>" +
         '<div class="row"><button type="button" class="btn ghost small" data-act="up"' + (i === 0 ? " disabled" : "") + ">위로</button>" +
         '<button type="button" class="btn ghost small" data-act="down"' + (i === d.stations.length - 1 ? " disabled" : "") + ">아래로</button>" +
@@ -540,14 +536,8 @@
       if (ci && k) d.coupons[ci.getAttribute("data-ci")][k] = k === "min" ? Number(el.value) : el.value;
       if (si && k) {
         var s = d.stations[si.getAttribute("data-si")];
-        if (k === "choices") {
-          s.choices = el.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
-          var sel = si.querySelector('[data-k="answer"]'), cur = Number(s.answer);
-          sel.innerHTML = s.choices.map(function (_, j) {
-            return '<option value="' + (j + 1) + '"' + (cur === j + 1 ? " selected" : "") + ">" + (j + 1) + "번</option>";
-          }).join("");
-          s.answer = Number(sel.value);
-        } else s[k] = k === "answer" ? Number(el.value) : el.value;
+        if (k === "answers") s.answers = el.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
+        else s[k] = el.value;
       }
     };
     panel.onclick = function (e) {
@@ -563,7 +553,7 @@
       } else if (act === "add") {
         var taken = {};
         d.stations.forEach(function (s) { taken[s.code] = true; });
-        d.stations.push({ code: newCode(taken), place: "", icon: "❓", question: "", choices: ["맞아요 (O)", "아니에요 (X)"], answer: 1, explain: "" });
+        d.stations.push({ code: newCode(taken), place: "", icon: "❓", question: "", answers: [], explain: "" });
         renderEdit();
         var last = panel.querySelectorAll("fieldset.q");
         last[last.length - 1].querySelector("input").focus();
@@ -590,8 +580,7 @@
       var s = d.stations[i], n = (i + 1) + "번 문제: ";
       if (!s.place.trim()) return n + "장소를 적어 주세요.";
       if (!s.question.trim()) return n + "문제를 적어 주세요.";
-      if (s.choices.length < 2 || s.choices.length > 5) return n + "보기는 2~5개로 적어 주세요.";
-      if (!(s.answer >= 1 && s.answer <= s.choices.length)) return n + "정답을 골라 주세요.";
+      if (!s.answers || !s.answers.length) return n + "정답을 하나 이상 적어 주세요.";
     }
     if (d.couponLimit == null) d.couponLimit = 40;
     if (!(d.couponLimit >= 0) || Math.floor(d.couponLimit) !== d.couponLimit) return "선착순 쿠폰 수는 0 이상의 정수로 적어 주세요.";
@@ -629,7 +618,7 @@
       '<p class="note" style="margin:.5rem 0 0">서버에 저장된 문제로 만든 포스터예요. 문제를 고쳤다면 저장한 뒤 인쇄해 주세요.</p></section>' +
       '<section class="card"><details><summary><b>정답표 보기</b></summary><div class="tablewrap"><table><thead><tr><th>장소</th><th>코드</th><th>문제</th><th>정답</th></tr></thead><tbody>' +
       c.stations.map(function (s) {
-        return "<tr><td>" + esc(s.place) + "</td><td>" + esc(s.code) + "</td><td>" + esc(s.question) + "</td><td>" + s.answer + "번. " + esc(s.choices[s.answer - 1]) + "</td></tr>";
+        return "<tr><td>" + esc(s.place) + "</td><td>" + esc(s.code) + "</td><td>" + esc(s.question) + "</td><td>" + esc((s.answers || []).join(" / ")) + "</td></tr>";
       }).join("") + "</tbody></table></div></details></section><div class=\"sheets\" id=\"sheets\"></div>";
 
     var base = document.getElementById("base");

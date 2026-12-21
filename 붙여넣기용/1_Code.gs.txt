@@ -13,31 +13,39 @@ var DEFAULT_CONTENT = {
   coupons: [
     { id: "gold", min: 6, name: "음료 쿠폰", icon: "☕", benefit: "음료 1잔" }
   ],
+  // 문제는 모두 주관식입니다. answers 에 정답으로 인정할 표현을 모두 적습니다.
+  // 채점할 때 띄어쓰기, 영어 대소문자, 문장부호는 무시합니다.
   stations: [
-    { code: "R7KD", place: "중앙현관", icon: "🚪", question: "‘배리어 프리’는 무슨 뜻일까요?",
-      choices: ["장애물이 없는 환경을 만드는 것", "건물 입장료를 받지 않는 것", "장애인만 쓰는 공간을 따로 만드는 것"], answer: 1,
+    { code: "R7KD", place: "중앙현관", icon: "🚪",
+      question: "건물의 턱뿐 아니라 정보와 마음의 장벽까지 없애서 모두가 함께 쓸 수 있게 만드는 것을 무엇이라고 할까요? (힌트: ○○○ 프리)",
+      answers: ["배리어 프리", "barrier free"],
       explain: "배리어(barrier)는 ‘장벽’, 프리(free)는 ‘없음’이라는 뜻이에요. 건물의 턱뿐 아니라 정보와 마음의 장벽을 없애는 것도 배리어 프리예요." },
-    { code: "M3PX", place: "경사로", icon: "♿", question: "경사로는 누구에게 도움이 될까요?",
-      choices: ["휠체어를 타는 사람만", "다리를 다친 사람만", "휠체어, 유모차, 수레를 쓰는 사람 모두"], answer: 3,
-      explain: "경사로는 바퀴를 쓰는 사람과 걷기 힘든 사람 모두에게 편리해요. 이렇게 모두가 쓰기 좋게 만드는 것을 ‘유니버설 디자인’이라고 해요." },
-    { code: "T9WH", place: "복도", icon: "🟨", question: "길게 줄무늬가 있는 점자블록은 무엇을 알려 줄까요?",
-      choices: ["멈추세요", "이 방향으로 가세요", "여기는 화장실이에요"], answer: 2,
+    { code: "M3PX", place: "경사로", icon: "♿",
+      question: "경사로처럼 장애가 있든 없든, 나이가 많든 적든 모두가 쓰기 좋게 만드는 디자인을 무엇이라고 할까요? (힌트: ○○○ 디자인)",
+      answers: ["유니버설 디자인", "유니버셜 디자인", "유니버설", "유니버셜", "universal design"],
+      explain: "경사로는 휠체어, 유모차, 수레를 쓰는 사람과 걷기 힘든 사람 모두에게 편리해요. 이렇게 모두가 쓰기 좋게 만드는 것을 ‘유니버설 디자인’이라고 해요." },
+    { code: "T9WH", place: "복도", icon: "🟨",
+      question: "시각장애인이 발바닥이나 흰 지팡이로 느끼며 길을 찾을 수 있도록 바닥에 깔아 둔 노란 블록을 무엇이라고 할까요?",
+      answers: ["점자블록", "점자 보도블록", "유도블록", "시각장애인 유도블록"],
       explain: "줄무늬 블록은 가는 방향을, 동그란 점 블록은 멈춤과 주의를 알려 줘요. 점자블록 위에 물건을 두면 시각장애인의 길이 막혀요." },
-    { code: "C4NZ", place: "엘리베이터", icon: "🛗", question: "엘리베이터 안의 거울은 휠체어 이용자에게 어떤 도움을 줄까요?",
-      choices: ["옷차림을 확인하게 해 줘요", "엘리베이터가 넓어 보이게 해 줘요", "뒤로 나갈 때 뒤쪽을 볼 수 있게 해 줘요"], answer: 3,
+    { code: "C4NZ", place: "엘리베이터", icon: "🛗",
+      question: "휠체어 이용자가 엘리베이터에서 뒤로 나갈 때 뒤쪽을 볼 수 있도록 엘리베이터 안에 달아 둔 것은 무엇일까요?",
+      answers: ["거울"],
       explain: "엘리베이터 안에서 휠체어를 돌리기 어려울 때는 뒤로 나가야 해요. 거울이 있으면 뒤쪽을 보고 안전하게 나갈 수 있어요." },
-    { code: "H6QF", place: "화장실", icon: "🚻", question: "장애인 화장실이 넓은 가장 큰 이유는 무엇일까요?",
-      choices: ["휠체어가 들어가서 돌 수 있도록", "물건을 쌓아 둘 수 있도록", "여러 사람이 함께 쓸 수 있도록"], answer: 1,
+    { code: "H6QF", place: "화장실", icon: "🚻",
+      question: "장애인 화장실은 무엇이 들어가서 돌 수 있도록 넓게 만들까요?",
+      answers: ["휠체어"],
       explain: "휠체어가 움직일 공간이 있어야 혼자서도 화장실을 쓸 수 있어요. 그래서 장애인 화장실을 창고처럼 쓰면 안 돼요." },
-    { code: "A7UE", place: "카페 입구", icon: "🦮", question: "안내견은 시각장애인과 함께 카페에 들어갈 수 있다.",
-      choices: ["맞아요 (O)", "아니에요 (X)"], answer: 1,
+    { code: "A7UE", place: "카페 입구", icon: "🦮",
+      question: "시각장애인이 안전하게 길을 다닐 수 있도록 훈련받은 개를 무엇이라고 할까요?",
+      answers: ["안내견", "시각장애인 안내견", "장애인 보조견", "보조견"],
       explain: "장애인복지법에 따라 정당한 이유 없이 장애인 보조견의 출입을 거부할 수 없어요. 일하는 안내견은 만지거나 부르지 말고 조용히 지켜봐 주세요." }
   ]
 };
 
 var SHEETS = {
   settings: { name: "설정", headers: ["항목", "값", "설명"] },
-  log: { name: "기록", headers: ["시간", "참여자", "문제 코드", "고른 답", "정답"] },
+  log: { name: "기록", headers: ["시간", "참여자", "문제 코드", "쓴 답", "정답"] },
   coupons: { name: "쿠폰", headers: ["쿠폰 번호", "참여자", "쿠폰", "혜택", "맞힌 수", "발급 시간", "사용 시간", "쿠폰 ID"] }
 };
 
@@ -89,8 +97,9 @@ function answer_(b) {
   if (!station || !b.player) return { ok: false, error: "unknown_code" };
   var prev = firstAnswers_()[b.player];
   if (prev && prev[b.code]) return { ok: true, correct: prev[b.code].correct, duplicate: true };
-  var choice = Number(b.choice), correct = choice === Number(station.answer);
-  sheet_("log").appendRow([new Date(), String(b.player), b.code, choice, correct ? "O" : "X"]);
+  var text = String(b.text == null ? "" : b.text).slice(0, 100), correct = isCorrect_(station, text);
+  // '=' 등으로 시작하는 답이 수식으로 바뀌지 않도록 앞에 ' 를 붙입니다.
+  sheet_("log").appendRow([new Date(), String(b.player), b.code, /^[=+\-@]/.test(text) ? "'" + text : text, correct ? "O" : "X"]);
   return { ok: true, correct: correct };
 }
 
@@ -204,8 +213,7 @@ function validate_(c) {
     if (seen[s.code]) return n + "코드가 다른 문제와 겹쳐요.";
     seen[s.code] = true;
     if (!s.question) return n + "문제 문장이 비어 있어요.";
-    if (!s.choices || s.choices.length < 2) return n + "보기가 2개 이상 필요해요.";
-    if (!(s.answer >= 1 && s.answer <= s.choices.length)) return n + "정답 번호가 보기 범위를 벗어나요.";
+    if (!s.answers || !s.answers.filter(function (a) { return norm_(a); }).length) return n + "정답을 하나 이상 적어 주세요.";
   }
   for (var j = 0; j < c.coupons.length; j++) {
     if (!c.coupons[j].name || !(Number(c.coupons[j].min) >= 1)) return (j + 1) + "번째 쿠폰의 이름이나 기준이 비어 있어요.";
@@ -245,7 +253,22 @@ function content_() {
   var c = JSON.parse(raw);
   // 예전에 저장한 설정에는 선착순 수가 없어서 기본값을 씁니다.
   if (c.couponLimit === undefined || c.couponLimit === null || c.couponLimit === "") c.couponLimit = DEFAULT_CONTENT.couponLimit;
+  // 예전 객관식 문제는 고른 보기를 주관식 정답으로 바꿔 씁니다.
+  (c.stations || []).forEach(function (s) {
+    if (!s.answers) s.answers = s.choices && s.choices[s.answer - 1] ? [s.choices[s.answer - 1]] : [];
+    delete s.choices; delete s.answer;
+  });
   return c;
+}
+
+/** 주관식 채점: 띄어쓰기, 영어 대소문자, 문장부호를 무시하고 정답 목록과 비교합니다. */
+function norm_(v) {
+  return String(v == null ? "" : v).normalize("NFC").toLowerCase()
+    .replace(/[\s.,!?·:;'"“”‘’()\[\]{}~\-_\/]/g, "");
+}
+function isCorrect_(station, text) {
+  var t = norm_(text);
+  return !!t && (station.answers || []).some(function (a) { return norm_(a) === t; });
 }
 
 /** 선착순 쿠폰이 몇 개 남았는지 셉니다. limit 이 0 이면 제한이 없습니다. */
