@@ -98,6 +98,7 @@
   .coupon .medal { font-size: 4.5rem; line-height: 1.15; }
   .coupon .name { font-size: 2rem; font-weight: 800; line-height: 1.25; }
   .coupon .benefit { font-size: 1.5rem; font-weight: 700; margin: .25rem 0 .5rem; }
+  .coupon .who { font-size: 1.4rem; font-weight: 800; margin: .4rem 0; }
   .coupon .code { font-size: 1.2rem; font-weight: 700; letter-spacing: .08em; }
   .live { display: flex; align-items: center; justify-content: center; gap: .5rem; font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
   .dot { width: .9rem; height: .9rem; border-radius: 50%; background: var(--good); animation: blink 1s infinite; }
@@ -190,14 +191,14 @@
     if (flushing || !state.pending.length) return Promise.resolve();
     flushing = true;
     var item = state.pending[0];
-    return call({ action: "answer", player: state.player, code: item.code, text: item.text })
+    return call({ action: "answer", player: state.player, code: item.code, text: item.text, name: state.name, sid: state.sid })
       .then(function (res) {
         flushing = false;
         if (res.ok || res.error === "unknown_code") { state.pending.shift(); save(); return flush(); }
       }, function () { flushing = false; });
   }
   function couponFromServer(c) {
-    return { tier: c.tierId, name: c.tierName, benefit: c.benefit, correct: c.correct,
+    return { tier: c.tierId, name: c.tierName, benefit: c.benefit, correct: c.correct, who: c.who,
       code: c.no, issuedAt: c.issuedAt, usedAt: c.usedAt };
   }
 
@@ -218,6 +219,7 @@
     var t = norm(text);
     return !!t && (s.answers || []).some(function (a) { return norm(a) === t; });
   }
+  function whoText() { return state.name && state.sid ? state.name + state.sid : ""; }
   function answeredCount() { return Object.keys(state.answers).length; }
   function correctCount() {
     return Object.keys(state.answers).filter(function (k) { return state.answers[k].correct; }).length;
@@ -306,6 +308,8 @@
         "<li>" + (lowest.min === total ? total + "문제를 모두 맞히면 쿠폰을 받아요." : "맞힌 개수에 따라 쿠폰을 받아요.") +
         (remain.limit ? " (선착순 " + remain.limit + "명)" : "") + "</li><li>" + esc(C.cafeName) + "에서 쿠폰을 보여 줘요.</li></ol>" +
         '<p class="note" style="margin:.5rem 0 0">문제는 한 번만 풀 수 있어요.</p></section>' : "") +
+      '<p class="note" style="margin:0 0 .75rem">참여자: <strong>' + esc(whoText()) + "</strong>" +
+      (done === 0 && !state.coupon ? ' · <a href="#join">고치기</a>' : "") + "</p>" +
       '<section class="card" aria-label="내 점수"><div class="score">' +
       "<div><b>" + done + " / " + total + "</b>푼 문제</div><div><b>" + correct + "</b>맞힌 문제</div></div></section>" +
       '<section class="card"><h2>내 쿠폰</h2>' + action + "</section>" +
@@ -319,6 +323,35 @@
       e.preventDefault();
       var v = document.getElementById("codeIn").value.trim().toUpperCase();
       if (v) go(v);
+    });
+  }
+
+  // 처음 참여할 때 이름과 학번을 받습니다. 쿠폰에도 이 이름이 들어가요.
+  function viewJoin() {
+    var editing = !!whoText();
+    app.innerHTML =
+      '<p class="eyebrow">' + esc(C.cafeName) + "</p>" +
+      '<h1 tabindex="-1">' + (editing ? "이름과 학번 고치기" : esc(C.eventTitle)) + "</h1>" +
+      '<form id="joinForm" novalidate><section class="card"><h2>' + (editing ? "바르게 고쳐 주세요" : "참여하기 전에 알려 주세요") + "</h2>" +
+      '<label class="lbl" for="sidIn">학번</label>' +
+      '<input class="answer" id="sidIn" type="text" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="예: 2502" value="' + esc(state.sid || "") + '">' +
+      '<div style="height:.75rem"></div>' +
+      '<label class="lbl" for="nameIn">이름</label>' +
+      '<input class="answer" id="nameIn" type="text" maxlength="20" autocomplete="off" placeholder="예: 홍길동" value="' + esc(state.name || "") + '">' +
+      '<p class="note" style="margin:.75rem 0 0">쿠폰을 받으면 참여자 이름이 ‘홍길동2502’처럼 이름과 학번을 붙여서 쿠폰에 적혀요. 한 사람이 한 번만 참여해 주세요.</p></section>' +
+      '<p class="err" id="joinErr" role="alert"></p>' +
+      '<button class="btn" type="submit">' + (editing ? "저장하기" : "참여하기") + "</button></form>" +
+      (editing ? '<div style="height:.6rem"></div><a class="btn ghost" href="#home">취소</a>' : "");
+    document.getElementById("joinForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var sid = document.getElementById("sidIn").value.replace(/\s+/g, "");
+      var name = document.getElementById("nameIn").value.replace(/\s+/g, " ").trim();
+      var err = document.getElementById("joinErr");
+      if (!/^[0-9]{1,10}$/.test(sid)) { err.textContent = "학번을 숫자로 적어 주세요."; document.getElementById("sidIn").focus(); return; }
+      if (!name) { err.textContent = "이름을 적어 주세요."; document.getElementById("nameIn").focus(); return; }
+      load(); state.sid = sid; state.name = name; save();
+      if (route === "JOIN") route = "HOME";
+      render();
     });
   }
 
@@ -398,12 +431,13 @@
       load();
       flush().then(function () {
         if (state.pending.length) throw new Error("offline");
-        return call({ action: "issue", player: state.player });
+        return call({ action: "issue", player: state.player, name: state.name, sid: state.sid });
       }).then(function (res) {
         if (res.remaining) remain = res.remaining;
         if (res.ok) { load(); state.coupon = couponFromServer(res.coupon); save(); go("coupon"); }
         else if (res.error === "sold_out") { fail("아쉽지만 선착순 쿠폰이 방금 모두 소진되었어요."); btn.disabled = true; refreshStock(); }
         else if (res.error === "not_enough") fail("서버 기록과 맞지 않아요. 선생님께 이 화면을 보여 주세요.");
+        else if (res.error === "no_name") { load(); state.name = ""; save(); go("home"); }
         else fail("잠시 뒤에 다시 눌러 주세요.");
       }, function () { fail("인터넷 연결을 확인하고 다시 눌러 주세요."); });
     });
@@ -417,6 +451,7 @@
     var body =
       '<div class="medal" aria-hidden="true">' + esc(t.icon) + "</div>" +
       '<div class="name">' + esc(t.name) + '</div><div class="benefit">' + esc(t.benefit) + "</div>" +
+      (c.who || whoText() ? '<div class="who">' + esc(c.who || whoText()) + "</div>" : "") +
       '<div class="code">쿠폰 번호 ' + esc(c.code) + "</div>";
 
     if (c.usedAt) {
@@ -434,7 +469,7 @@
       '<div class="coupon ' + esc(t.id) + '">' + body +
       '<div class="live" style="margin-top:.5rem"><span class="dot" aria-hidden="true"></span><span id="now"></span></div></div>' +
       '<section class="card"><h2>바리스타 확인</h2><ol class="steps">' +
-      "<li>시계가 움직이는지 봐요.</li><li>쿠폰 이름을 확인해요.</li><li>비밀번호를 눌러요.</li></ol></section>" +
+      "<li>시계가 움직이는지 봐요.</li><li>쿠폰 이름과 참여자 이름(이름+학번)을 확인해요.</li><li>비밀번호를 눌러요.</li></ol></section>" +
       '<form id="pinForm"><label class="lbl" for="pin">바리스타 비밀번호</label>' +
       '<input class="pin" id="pin" type="password" inputmode="numeric" autocomplete="off">' +
       '<p class="err" id="pinErr" role="alert"></p>' +
@@ -483,9 +518,11 @@
   });
   function render() {
     clearInterval(clock); stopSpeaking(); load();
+    if (route === "JOIN" && state.coupon) route = "HOME";
     var key = route, s = findStation(key);
     var h = key;
-    if (!h || key === "HOME") viewHome();
+    if (key === "JOIN" || (!whoText() && !(state.coupon && key === "COUPON"))) viewJoin();
+    else if (!h || key === "HOME") viewHome();
     else if (key === "COUPON") viewCoupon();
     else if (key === "CONFIRM") viewConfirm();
     else if (!s) viewNotFound();
@@ -512,7 +549,8 @@
   // 다른 창에서 문제를 풀면 이 창도 맞춰 바꿉니다. (답을 쓰는 중이면 그대로 둡니다)
   window.addEventListener("storage", function (e) {
     var typing = document.getElementById("ansIn");
-    if (e.key === KEY && !(typing && typing.value.trim())) render();
+    var joining = document.getElementById("nameIn");
+    if (e.key === KEY && !(typing && typing.value.trim()) && !joining) render();
   });
 })();
 </script>

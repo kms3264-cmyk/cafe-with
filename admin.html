@@ -453,9 +453,9 @@
         var list = res.coupons.filter(function (c) {
           return couponFilter === "all" || (couponFilter === "used" ? c.usedAt : !c.usedAt);
         });
-        box.innerHTML = list.length ? '<div class="tablewrap"><table><thead><tr><th>쿠폰 번호</th><th>쿠폰</th><th>맞힌 수</th><th>받은 시간</th><th>상태</th></tr></thead><tbody>' +
+        box.innerHTML = list.length ? '<div class="tablewrap"><table><thead><tr><th>쿠폰 번호</th><th>참여자 이름</th><th>쿠폰</th><th>맞힌 수</th><th>받은 시간</th><th>상태</th></tr></thead><tbody>' +
           list.map(function (c) {
-            return "<tr><td><b>" + esc(c.no) + "</b></td><td>" + esc(c.tierName) + "<br><span class=\"note\">" + esc(c.benefit) + "</span></td><td>" + c.correct + "개</td><td>" + time(c.issuedAt) + "</td><td>" +
+            return "<tr><td><b>" + esc(c.no) + "</b></td><td>" + esc(c.who || "-") + "</td><td>" + esc(c.tierName) + "<br><span class=\"note\">" + esc(c.benefit) + "</span></td><td>" + c.correct + "개</td><td>" + time(c.issuedAt) + "</td><td>" +
               (c.usedAt ? '<span class="tag used">사용함 · ' + time(c.usedAt) + "</span>" :
                 '<span class="tag open">사용 전</span> <button type="button" class="btn small" data-no="' + esc(c.no) + '">사용 처리</button>') + "</td></tr>";
           }).join("") + "</tbody></table></div>" : "<p>해당하는 쿠폰이 없어요.</p>";
@@ -468,7 +468,7 @@
   function redeem(no) {
     setMsg("redeemMsg", "처리하는 중이에요…", true);
     admin("redeem", { no: no }).then(function (res) {
-      if (res.ok) { setMsg("redeemMsg", no + " 쿠폰을 사용 처리했어요. (" + res.coupon.tierName + ")", true); document.getElementById("noIn").value = ""; }
+      if (res.ok) { setMsg("redeemMsg", no + " 쿠폰을 사용 처리했어요. (" + (res.coupon.who ? res.coupon.who + " · " : "") + res.coupon.tierName + ")", true); document.getElementById("noIn").value = ""; }
       else if (res.error === "used") setMsg("redeemMsg", no + " 쿠폰은 이미 " + time(res.coupon.usedAt) + "에 사용했어요.", false);
       else if (res.error === "no_coupon") setMsg("redeemMsg", no + " 번호의 쿠폰이 없어요. 번호를 다시 확인해 주세요.", false);
       else setMsg("redeemMsg", errText(res), false);

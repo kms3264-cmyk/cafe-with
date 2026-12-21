@@ -45,8 +45,8 @@ var DEFAULT_CONTENT = {
 
 var SHEETS = {
   settings: { name: "설정", headers: ["항목", "값", "설명"] },
-  log: { name: "기록", headers: ["시간", "참여자", "문제 코드", "쓴 답", "정답"] },
-  coupons: { name: "쿠폰", headers: ["쿠폰 번호", "참여자", "쿠폰", "혜택", "맞힌 수", "발급 시간", "사용 시간", "쿠폰 ID"] }
+  log: { name: "기록", headers: ["시간", "참여자", "문제 코드", "쓴 답", "정답", "참여자 이름"] },
+  coupons: { name: "쿠폰", headers: ["쿠폰 번호", "참여자", "쿠폰", "혜택", "맞힌 수", "발급 시간", "사용 시간", "쿠폰 ID", "참여자 이름"] }
 };
 
 /** 처음 한 번 실행: 탭, 기본 비밀번호, 기본 문제를 만들고 권한을 허용받습니다. */
@@ -98,13 +98,14 @@ function answer_(b) {
   var prev = firstAnswers_()[b.player];
   if (prev && prev[b.code]) return { ok: true, correct: prev[b.code].correct, duplicate: true };
   var text = String(b.text == null ? "" : b.text).slice(0, 100), correct = isCorrect_(station, text);
-  // '=' 등으로 시작하는 답이 수식으로 바뀌지 않도록 앞에 ' 를 붙입니다.
-  sheet_("log").appendRow([new Date(), String(b.player), b.code, /^[=+\-@]/.test(text) ? "'" + text : text, correct ? "O" : "X"]);
+  sheet_("log").appendRow([new Date(), String(b.player), b.code, cell_(text), correct ? "O" : "X", cell_(who_(b))]);
   return { ok: true, correct: correct };
 }
 
 function issue_(b) {
   if (!b.player) return { ok: false, error: "no_player" };
+  var who = who_(b);
+  if (!who) return { ok: false, error: "no_name" };
   var lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
@@ -122,7 +123,7 @@ function issue_(b) {
     var left = remaining_(content);
     if (left.limit && left.remaining <= 0) return { ok: false, error: "sold_out", remaining: left };
     var no = newCouponNo_();
-    sheet_("coupons").appendRow([no, String(b.player), tier.name, tier.benefit, n, new Date(), "", tier.id]);
+    sheet_("coupons").appendRow([no, String(b.player), tier.name, tier.benefit, n, new Date(), "", tier.id, cell_(who)]);
     return { ok: true, coupon: findCoupon_("no", no), remaining: remaining_(content) };
   } finally {
     lock.releaseLock();
@@ -222,6 +223,15 @@ function validate_(c) {
 }
 
 /* ---------- 도움 함수 ---------- */
+/** 학생이 처음에 적은 이름과 학번을 '홍길동2502' 형태로 만듭니다. 둘 중 하나라도 없으면 빈 문자열입니다. */
+function who_(b) {
+  var name = String(b.name || "").replace(/\s+/g, " ").trim().slice(0, 20);
+  var sid = String(b.sid || "").replace(/\s+/g, "").slice(0, 10);
+  return name && sid ? name + sid : "";
+}
+/** '=' 등으로 시작하는 글자가 시트에서 수식으로 바뀌지 않도록 앞에 ' 를 붙입니다. */
+function cell_(v) { v = String(v == null ? "" : v); return /^[=+\-@]/.test(v) ? "'" + v : v; }
+
 function sheet_(key) {
   var def = SHEETS[key], ss = SpreadsheetApp.getActiveSpreadsheet(), sh = ss.getSheetByName(def.name);
   if (!sh) {
@@ -229,6 +239,9 @@ function sheet_(key) {
     sh.appendRow(def.headers);
     sh.setFrozenRows(1);
     if (key === "settings") sh.getRange("B:B").setNumberFormat("@");
+  } else if (sh.getLastColumn() < def.headers.length) {
+    // 예전에 만든 탭에는 새 칸(참여자 이름)의 제목이 없어서 채워 넣습니다.
+    sh.getRange(1, 1, 1, def.headers.length).setValues([def.headers]);
   }
   return sh;
 }
@@ -297,7 +310,7 @@ function ms_(v) {
 }
 function couponObj_(r) {
   return { no: String(r[0]), tierName: String(r[2]), benefit: String(r[3]), correct: Number(r[4]),
-    issuedAt: ms_(r[5]), usedAt: ms_(r[6]), tierId: String(r[7] || "") };
+    issuedAt: ms_(r[5]), usedAt: ms_(r[6]), tierId: String(r[7] || ""), who: String(r[8] || "").replace(/^'/, "") };
 }
 function findCoupon_(field, value) {
   if (!value) return null;
